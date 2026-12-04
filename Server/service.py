@@ -77,6 +77,7 @@ class Handler(BaseHTTPRequestHandler):
     def reply(self, status, body=None):
         data = b"" if body is None else json.dumps(body).encode()
         self.send_response(status)
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
@@ -193,6 +194,7 @@ class Handler(BaseHTTPRequestHandler):
                 with src:
                     db.commit()
                     self.send_response(200)
+                    self.send_header("Cache-Control", "no-store")
                     self.send_header("Content-Length", str(row["size"]))
                     self.send_header("Content-Type", MIME[row["type"]])
                     self.end_headers()
