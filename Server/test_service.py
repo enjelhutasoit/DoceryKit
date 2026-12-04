@@ -66,3 +66,23 @@ class ServiceTests(unittest.TestCase):
                 self.assertEqual(self.call(method, path, body, customer="meadow")[0], 404)
             self.assertNotEqual(self.upload(key, customer="meadow")[1]["id"], doc["id"])
             self.assertEqual(self.call("GET", customer="unknown")[0], 401)
+
+    def test_lifecycle_pagination_and_errors(self):
+        with self.running():
+            first, second = self.upload()[1], self.upload()[1]
+            self.assertEqual(first["name"], second["name"])
+            self.assertNotEqual(first["id"], second["id"])
+            page = self.call("GET", "/documents?limit=1")[1]
+            self.assertEqual(page["items"], [first])
+            self.assertEqual(self.call("GET", f"/documents?limit=1&after={page['next']}")[1],
+                             {"items": [second], "next": None})
+            self.assertEqual(self.call("GET", "/documents?limit=101")[0], 400)
+            path = "/documents/" + first["id"]
+            self.assertEqual(self.call("GET", path), (200, PDF))
+            self.assertEqual(self.call("PATCH", path, b'{"name":" " }')[0], 422)
+            self.assertEqual(self.call("PATCH", path, b'{"name":"Fictional pier"}')[1]["name"], "Fictional pier")
+            self.assertEqual(self.call("DELETE", path)[0], 204)
+            for method in ["GET", "PATCH", "DELETE"]:
+                self.assertEqual(self.call(method, path)[0], 404)
+            (self.root / (second["id"] + ".body")).unlink()
+            self.assertEqual(self.call("GET", "/documents/" + second["id"])[0], 404)
