@@ -3,6 +3,17 @@ import Foundation
 public struct DocumentID: RawRepresentable, Hashable, Codable, Sendable {
     public let rawValue: UUID
     public init(rawValue: UUID) { self.rawValue = rawValue }
+
+    private enum CodingKeys: String, CodingKey { case rawValue }
+
+    public init(from decoder: Decoder) throws {
+        // HTTP receipts use a string. Older SDK-encoded values wrap the UUID in rawValue.
+        if let fields = try? decoder.container(keyedBy: CodingKeys.self) {
+            rawValue = try fields.decode(UUID.self, forKey: .rawValue)
+        } else {
+            rawValue = try decoder.singleValueContainer().decode(UUID.self)
+        }
+    }
 }
 
 public struct Document: Codable, Identifiable, Equatable, Sendable {
