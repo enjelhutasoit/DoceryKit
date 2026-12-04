@@ -86,3 +86,44 @@ class ServiceTests(unittest.TestCase):
                 self.assertEqual(self.call(method, path)[0], 404)
             (self.root / (second["id"] + ".body")).unlink()
             self.assertEqual(self.call("GET", "/documents/" + second["id"])[0], 404)
+
+    def test_lost_ack_restart_and_retry(self):
+        key = str(uuid4())
+        with self.running():
+            with self.assertRaises(http.client.RemoteDisconnected):
+                self.upload(key, **{"X-Demo-Fault": "lose-first-ack"})
+        with self.assertRaises(ConnectionRefusedError):
+            self.upload(key)
+        with self.running():
+            status, accepted = self.upload(key)
+            self.assertEqual(status, 200)
+            self.assertEqual(self.call("GET")[1]["items"], [accepted])
+            self.assertEqual(self.call("GET", "/documents/" + accepted["id"]), (200, PDF))
+            self.assertEqual(self.upload(key, data=b"%PDF-different")[0], 409)
+            self.assertEqual(self.call("DELETE", "/documents/" + accepted["id"])[0], 204)
+            self.assertEqual(self.upload(key)[0], 410)
+
+    def test_concurrent_duplicates_share_one_receipt(self):
+        from concurrent.futures import ThreadPoolExecutor
+        key = str(uuid4())
+        with self.running(), ThreadPoolExecutor(2) as workers:
+            receipts = list(workers.map(self.upload, [key, key]))
+            self.assertEqual(sorted(status for status, _ in receipts), [200, 201])
+            self.assertEqual(receipts[0][1], receipts[1][1])
+            self.assertEqual(len(list(self.root.glob("*.body"))), 1)
+
+    def test_disconnect_mid_body_preserves_no_partial_document(self):
+        import socket
+        key = str(uuid4())
+        with self.running():
+            with socket.create_connection(("127.0.0.1", self.port)) as sock:
+                head = (f"POST /documents HTTP/1.0\r\nAuthorization: Bearer local-harbor-only\r\n"
+                        f"Idempotency-Key: {key}\r\nContent-Type: application/pdf\r\n"
+                        f"X-Name-B64: RmljdGlvbi5wZGY=\r\nContent-Length: {len(PDF)}\r\n\r\n")
+                sock.sendall(head.encode() + PDF[:5])
+                sock.shutdown(socket.SHUT_WR)
+                while sock.recv(4096):
+                    pass
+            self.assertEqual(self.call("GET")[1]["items"], [])
+            self.assertEqual(list(self.root.glob("incoming-*")), [])
+            self.assertEqual(self.upload(key)[0], 201)
