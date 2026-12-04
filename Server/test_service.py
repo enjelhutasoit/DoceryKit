@@ -127,3 +127,13 @@ class ServiceTests(unittest.TestCase):
             self.assertEqual(self.call("GET")[1]["items"], [])
             self.assertEqual(list(self.root.glob("incoming-*")), [])
             self.assertEqual(self.upload(key)[0], 201)
+
+    def test_jpeg_png_and_content_type_validation(self):
+        with self.running():
+            for name, mime, signature in [
+                    ("Fictional meadow.JPEG", "image/jpeg", b"\xff\xd8\xff"),
+                    ("Fictional harbor.PNG", "image/png", b"\x89PNG\r\n\x1a\n")]:
+                status, receipt = self.upload(data=signature, name=name, **{"Content-Type": mime})
+                self.assertEqual(status, 201)
+                self.assertEqual(self.call("GET", "/documents/" + receipt["id"]), (200, signature))
+                self.assertEqual(self.upload(data=signature, name=name)[0], 415)
