@@ -20,11 +20,17 @@ public actor DocumentClient {
     private var attempts: [UUID: (UUID, Task<Document, Error>)] = [:]
 
     public init(serverURL: URL, storage: URL, maximumBytes: Int64 = DocumentClient.defaultLimit,
-                session: URLSession = .shared, credentials: @escaping CredentialProvider) throws {
+                session: URLSession? = nil, credentials: @escaping CredentialProvider) throws {
         guard maximumBytes > 0, ["http", "https"].contains(serverURL.scheme),
               serverURL.host != nil else { throw DocumentError.invalidResponse }
         endpoint = serverURL.appendingPathComponent("documents")
-        self.session = session
+        if let session {
+            self.session = session
+        } else {
+            let configuration = URLSessionConfiguration.ephemeral
+            configuration.urlCache = nil
+            self.session = URLSession(configuration: configuration)
+        }
         self.credentials = credentials
         limit = maximumBytes
         staging = storage.appendingPathComponent("drafts", isDirectory: true)
