@@ -1,0 +1,47 @@
+name: Verify DoceryKit
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+jobs:
+  deterministic:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          sw_vers
+          uname -m
+          xcodebuild -version
+          swift --version
+          xcodebuild -showsdks
+      - run: swift test --jobs 2
+      - run: python3 -m unittest discover -s Server -v
+      - name: Build the demo for iOS Simulator
+        run: |
+          xcodebuild -project Example/DoceryDemo.xcodeproj -scheme DoceryDemo \
+            -destination 'generic/platform=iOS Simulator' -jobs 2 \
+            -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO build
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installed simulator and real Files picker
+        run: python3 Scripts/simulator.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator-evidence
+          path: .evidence/
+          include-hidden-files: true
+          retention-days: 14
