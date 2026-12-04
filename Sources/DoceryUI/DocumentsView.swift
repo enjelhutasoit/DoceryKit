@@ -2,6 +2,7 @@
 import DoceryKit
 import QuickLook
 import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
 
 /// A single-customer workspace. Hosts own the client and its credential provider.
@@ -188,6 +189,7 @@ public struct DocumentsView: View {
                 }.frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
             }
             .disabled(opening != nil).accessibilityLabel("Preview \(doc.name)")
+            .accessibilityValue("Submitted, \(size(doc.size))")
             Menu {
                 Button("Rename") { name = doc.name; editing = doc }
                 Button("Delete", role: .destructive) { deleting = doc }

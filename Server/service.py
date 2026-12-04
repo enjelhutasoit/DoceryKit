@@ -167,8 +167,8 @@ class Handler(BaseHTTPRequestHandler):
                         raise ValueError()
                 except ValueError:
                     raise Problem(400)
-                rows = db.execute("""SELECT * FROM docs WHERE customer=? AND deleted=0 AND seq>?
-                                     ORDER BY seq LIMIT ?""", (customer, after, limit + 1)).fetchall()
+                rows = db.execute("""SELECT * FROM docs WHERE customer=? AND deleted=0 AND (?=0 OR seq<?)
+                                     ORDER BY seq DESC LIMIT ?""", (customer, after, after, limit + 1)).fetchall()
                 return self.reply(200, {"items": list(map(document, rows[:limit])),
                                         "next": rows[limit-1]["seq"] if len(rows) > limit else None})
             parts = url.path.split("/")
