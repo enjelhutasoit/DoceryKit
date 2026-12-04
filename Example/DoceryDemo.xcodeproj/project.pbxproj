@@ -1,0 +1,38 @@
+// !$*UTF8*$!
+{
+archiveVersion = 1; classes = {}; objectVersion = 56; objects = {
+F27FEDE2220BCD326AEE3E86 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/DoceryDemo.swift"; sourceTree = "<group>"; };
+7CB9C5DBBDFFE89694C24C30 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UITests/WorkflowTests.swift"; sourceTree = "<group>"; };
+CE9F44BC3D348133B4722668 = { isa = PBXFileReference; lastKnownFileType = image.pdf; path = "Fixtures/Harbor-Survey.pdf"; sourceTree = "<group>"; };
+8BCD5BC4CDFDF0918087C782 = { isa = PBXFileReference; lastKnownFileType = wrapper.application; path = "DoceryDemo.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+F219C0274590DA45E4BEF1EA = { isa = PBXFileReference; lastKnownFileType = wrapper.cfbundle; path = "WorkflowTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+FBDC4F23F93125BBEEAE800C = { isa = PBXGroup; children = (8BCD5BC4CDFDF0918087C782, F219C0274590DA45E4BEF1EA); sourceTree = "<group>"; };
+64292B1C2B2E13EAD8788FC8 = { isa = PBXGroup; children = (F27FEDE2220BCD326AEE3E86, 7CB9C5DBBDFFE89694C24C30, CE9F44BC3D348133B4722668, FBDC4F23F93125BBEEAE800C); sourceTree = "<group>"; };
+582681C2EAE02B3F3D399C0C = { isa = XCLocalSwiftPackageReference; relativePath = ".."; };
+21D8F73A0E762537873CFAC6 = { isa = XCSwiftPackageProductDependency; productName = DoceryKit; package = 582681C2EAE02B3F3D399C0C; };
+5BC0859FE7F3CA0DE57763E1 = { isa = PBXBuildFile; productRef = 21D8F73A0E762537873CFAC6; };
+C13CB5494F637298AB3C7AC2 = { isa = XCSwiftPackageProductDependency; productName = DoceryUI; package = 582681C2EAE02B3F3D399C0C; };
+C2C69713D6F48545ABD7C37A = { isa = PBXBuildFile; productRef = C13CB5494F637298AB3C7AC2; };
+043C4C7E36A22E252853569F = { isa = PBXBuildFile; fileRef = F27FEDE2220BCD326AEE3E86; };
+3F4390BCA3E79C96B8499675 = { isa = PBXBuildFile; fileRef = 7CB9C5DBBDFFE89694C24C30; };
+3551923154B7471CAC86DBBD = { isa = PBXBuildFile; fileRef = CE9F44BC3D348133B4722668; };
+BCE16DD0260827ECF338C787 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (043C4C7E36A22E252853569F); runOnlyForDeploymentPostprocessing = 0; };
+9F3002A5D69B22D357A58AA9 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (3F4390BCA3E79C96B8499675); runOnlyForDeploymentPostprocessing = 0; };
+0189424A5A60FED329FA868E = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (3551923154B7471CAC86DBBD); runOnlyForDeploymentPostprocessing = 0; };
+7561BFB015D8F536760CB671 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (5BC0859FE7F3CA0DE57763E1, C2C69713D6F48545ABD7C37A); runOnlyForDeploymentPostprocessing = 0; };
+89E1FD6268CC0F221A2BE178 = { isa = XCBuildConfiguration; buildSettings = { SWIFT_VERSION = 6.0; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; TARGETED_DEVICE_FAMILY = "1,2"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; CLANG_ENABLE_MODULES = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; DEBUG_INFORMATION_FORMAT = dwarf; ENABLE_TESTABILITY = YES; }; name = Debug; };
+E6DE6C99132752C914FEF632 = { isa = XCBuildConfiguration; buildSettings = { SWIFT_VERSION = 6.0; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; TARGETED_DEVICE_FAMILY = "1,2"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; CLANG_ENABLE_MODULES = YES; SWIFT_OPTIMIZATION_LEVEL = "-O"; DEBUG_INFORMATION_FORMAT = dwarf; ENABLE_TESTABILITY = NO; }; name = Release; };
+F8C70E4123C9AE82C42562CC = { isa = XCConfigurationList; buildConfigurations = (89E1FD6268CC0F221A2BE178, E6DE6C99132752C914FEF632); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+E9B2E96ABC5F6856F2BE79CF = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = example.docery.demo; PRODUCT_NAME = DoceryDemo; INFOPLIST_FILE = App/Info.plist; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; }; name = Debug; };
+5A8C91857F674E16E2724F47 = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = example.docery.demo; PRODUCT_NAME = DoceryDemo; INFOPLIST_FILE = App/Info.plist; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; }; name = Release; };
+DA1189605F4160DBE5714E93 = { isa = XCConfigurationList; buildConfigurations = (E9B2E96ABC5F6856F2BE79CF, 5A8C91857F674E16E2724F47); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+FCB48D8F88BCDB0ED9FADFD7 = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = example.docery.demo.uitests; PRODUCT_NAME = WorkflowTests; GENERATE_INFOPLIST_FILE = YES; TEST_TARGET_NAME = DoceryDemo; }; name = Debug; };
+942EEBBACD6C88CAE7F29B29 = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = example.docery.demo.uitests; PRODUCT_NAME = WorkflowTests; GENERATE_INFOPLIST_FILE = YES; TEST_TARGET_NAME = DoceryDemo; }; name = Release; };
+9EF6890AD16AE447862048D8 = { isa = XCConfigurationList; buildConfigurations = (FCB48D8F88BCDB0ED9FADFD7, 942EEBBACD6C88CAE7F29B29); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+D799BAE6088A90139B415FCC = { isa = PBXContainerItemProxy; containerPortal = 98F54143AB4E86B28C3AFEE0; proxyType = 1; remoteGlobalIDString = 7D1043473D55BFA90E8530D3; remoteInfo = DoceryDemo; };
+E9FAD0C6CD43534327C0AF90 = { isa = PBXTargetDependency; target = 7D1043473D55BFA90E8530D3; targetProxy = D799BAE6088A90139B415FCC; };
+7D1043473D55BFA90E8530D3 = { isa = PBXNativeTarget; buildConfigurationList = DA1189605F4160DBE5714E93; buildPhases = (BCE16DD0260827ECF338C787, 7561BFB015D8F536760CB671, 0189424A5A60FED329FA868E); buildRules = (); dependencies = (); name = DoceryDemo; packageProductDependencies = (21D8F73A0E762537873CFAC6, C13CB5494F637298AB3C7AC2); productName = DoceryDemo; productReference = 8BCD5BC4CDFDF0918087C782; productType = "com.apple.product-type.application"; };
+A94A8FE5CCB19BA61C4C0873 = { isa = PBXNativeTarget; buildConfigurationList = 9EF6890AD16AE447862048D8; buildPhases = (9F3002A5D69B22D357A58AA9); buildRules = (); dependencies = (E9FAD0C6CD43534327C0AF90); name = WorkflowTests; packageProductDependencies = (); productName = WorkflowTests; productReference = F219C0274590DA45E4BEF1EA; productType = "com.apple.product-type.bundle.ui-testing"; };
+98F54143AB4E86B28C3AFEE0 = { isa = PBXProject; buildConfigurationList = F8C70E4123C9AE82C42562CC; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = 64292B1C2B2E13EAD8788FC8; packageReferences = (582681C2EAE02B3F3D399C0C); productRefGroup = FBDC4F23F93125BBEEAE800C; projectDirPath = ""; projectRoot = ""; targets = (7D1043473D55BFA90E8530D3, A94A8FE5CCB19BA61C4C0873); };
+}; rootObject = 98F54143AB4E86B28C3AFEE0;
+}
