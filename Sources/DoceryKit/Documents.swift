@@ -4,6 +4,11 @@ public struct DocumentID: RawRepresentable, Hashable, Codable, Sendable {
     public let rawValue: UUID
     public init(rawValue: UUID) { self.rawValue = rawValue }
 
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(rawValue)
+    }
+
     private enum CodingKeys: String, CodingKey { case rawValue }
 
     public init(from decoder: Decoder) throws {

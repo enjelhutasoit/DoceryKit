@@ -23,6 +23,7 @@ final class DocumentTests: XCTestCase {
     func testDocumentIDRoundTrips() throws {
         let id = DocumentID(rawValue: UUID())
         let data = try JSONEncoder().encode(id)
+        XCTAssertEqual(try JSONDecoder().decode(UUID.self, from: data), id.rawValue)
         XCTAssertEqual(try JSONDecoder().decode(DocumentID.self, from: data), id)
     }
 }
