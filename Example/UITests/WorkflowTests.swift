@@ -2,7 +2,7 @@ import XCTest
 
 @MainActor
 final class WorkflowTests: XCTestCase {
-    private let name = "Harbor-Survey.pdf"
+    private let fixtureName = "Harbor-Survey.pdf"
 
     // The loopback test driver owns its own disposable store and the selected simulator.
     private func signal(_ event: String) async throws {
@@ -20,7 +20,18 @@ final class WorkflowTests: XCTestCase {
         let item = app.descendants(matching: .any).matching(
             NSPredicate(format: "label BEGINSWITH[c] %@", "Harbor-Survey")
         ).firstMatch
-        XCTAssertTrue(item.waitForExistence(timeout: 15), "Fictional PDF must be visible in Files")
+        if !item.waitForExistence(timeout: 5) {
+            // Files may start in Recents or at the device root on a fresh simulator.
+            let browse = app.buttons["Browse"].firstMatch
+            if browse.exists && browse.isHittable { browse.tap() }
+            let locations = app.descendants(matching: .any)
+            for label in ["On My iPhone", "On My iPad", "Docery Demo"] {
+                if item.exists { break }
+                let location = locations.matching(NSPredicate(format: "label == %@", label)).firstMatch
+                if location.waitForExistence(timeout: 1) && location.isHittable { location.tap() }
+            }
+        }
+        XCTAssertTrue(item.waitForExistence(timeout: 15), "Files picker hierarchy: " + app.debugDescription)
         item.tap()
         let open = app.buttons["Open"]
         if open.waitForExistence(timeout: 1), open.isHittable { open.tap() }
@@ -35,7 +46,7 @@ final class WorkflowTests: XCTestCase {
         try await signal("record")
         try selectFixture(app)
         app.buttons["Submit"].tap()
-        let row = app.buttons["Preview " + name]
+        let row = app.buttons["Preview " + fixtureName]
         XCTAssertTrue(row.waitForExistence(timeout: 20))
         try await signal("screenshot")
         app.terminate()
@@ -43,7 +54,8 @@ final class WorkflowTests: XCTestCase {
         app.launch()
         XCTAssertTrue(row.waitForExistence(timeout: 15))
         row.tap()
-        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 15), "Quick Look should open")
+        let dismissPreview = app.buttons.matching(NSPredicate(format: "label IN %@", ["Done", "Close"])).firstMatch
+        XCTAssertTrue(dismissPreview.waitForExistence(timeout: 15), "Quick Look hierarchy: " + app.debugDescription)
         try await signal("finish")
     }
 
@@ -59,7 +71,7 @@ final class WorkflowTests: XCTestCase {
         XCTAssertTrue(retry.waitForExistence(timeout: 35))
         try await signal("online")
         retry.tap()
-        let row = app.buttons["Preview " + name]
+        let row = app.buttons["Preview " + fixtureName]
         XCTAssertTrue(row.waitForExistence(timeout: 20))
         try await signal("verify")
     }
