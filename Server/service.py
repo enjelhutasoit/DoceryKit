@@ -77,6 +77,7 @@ class Handler(BaseHTTPRequestHandler):
     def reply(self, status, body=None):
         data = b"" if body is None else json.dumps(body).encode()
         self.send_response(status)
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
@@ -167,8 +168,8 @@ class Handler(BaseHTTPRequestHandler):
                         raise ValueError()
                 except ValueError:
                     raise Problem(400)
-                rows = db.execute("""SELECT * FROM docs WHERE customer=? AND deleted=0 AND seq>?
-                                     ORDER BY seq LIMIT ?""", (customer, after, limit + 1)).fetchall()
+                rows = db.execute("""SELECT * FROM docs WHERE customer=? AND deleted=0 AND (?=0 OR seq<?)
+                                     ORDER BY seq DESC LIMIT ?""", (customer, after, after, limit + 1)).fetchall()
                 return self.reply(200, {"items": list(map(document, rows[:limit])),
                                         "next": rows[limit-1]["seq"] if len(rows) > limit else None})
             parts = url.path.split("/")
@@ -193,6 +194,7 @@ class Handler(BaseHTTPRequestHandler):
                 with src:
                     db.commit()
                     self.send_response(200)
+                    self.send_header("Cache-Control", "no-store")
                     self.send_header("Content-Length", str(row["size"]))
                     self.send_header("Content-Type", MIME[row["type"]])
                     self.end_headers()

@@ -1,0 +1,84 @@
+name: Verify DoceryKit
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+jobs:
+  deterministic:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          sw_vers
+          uname -m
+          xcodebuild -version
+          swift --version
+          xcodebuild -showsdks
+      - run: swift test --jobs 2
+      - run: python3 -m unittest discover -s Server -v
+      - name: Build the demo for iOS Simulator
+        run: |
+          xcodebuild -project Example/DoceryDemo.xcodeproj -scheme DoceryDemo \
+            -destination 'generic/platform=iOS Simulator' -jobs 2 \
+            -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO build
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installed simulator and real Files picker
+        run: python3 Scripts/simulator.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator-evidence
+          path: .evidence/
+          include-hidden-files: true
+          retention-days: 14
+  release:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release DoceryKit 1.0.0')))
+    needs: [deterministic, simulator]
+    runs-on: macos-15
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: simulator-evidence
+          path: evidence-output
+      - name: Verify merged revision and release media
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -s evidence-output/my-documents.png
+          test -s evidence-output/walkthrough.mp4
+          test -s evidence-output/toolchain.txt
+          python3 Scripts/consumer.py revision "$GITHUB_SHA"
+      - name: Publish verified package and simulator walkthrough
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          test -z "$(git ls-remote --tags origin refs/tags/1.0.0)"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' tag -a 1.0.0 "$GITHUB_SHA" -m 'DoceryKit 1.0.0'
+          git push origin refs/tags/1.0.0
+          python3 Scripts/consumer.py tag "$GITHUB_SHA"
+          gh release create 1.0.0 --verify-tag --title 'DoceryKit 1.0.0' --generate-notes \
+            evidence-output/my-documents.png evidence-output/walkthrough.mp4 evidence-output/toolchain.txt
