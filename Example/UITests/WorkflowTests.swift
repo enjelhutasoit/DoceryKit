@@ -54,8 +54,9 @@ final class WorkflowTests: XCTestCase {
         app.launch()
         XCTAssertTrue(row.waitForExistence(timeout: 15))
         row.tap()
-        let dismissPreview = app.buttons.matching(NSPredicate(format: "label IN %@", ["Done", "Close"])).firstMatch
-        XCTAssertTrue(dismissPreview.waitForExistence(timeout: 15), "Quick Look hierarchy: " + app.debugDescription)
+        // Verify the downloaded PDF rendered, independently of Quick Look's toolbar labels.
+        let documentText = app.staticTexts["Fictional document - North Quay field notes."]
+        XCTAssertTrue(documentText.waitForExistence(timeout: 15), "Quick Look hierarchy: " + app.debugDescription)
         try await signal("finish")
     }
 
