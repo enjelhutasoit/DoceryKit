@@ -3,11 +3,13 @@
 archiveVersion = 1; classes = {}; objectVersion = 56; objects = {
 F27FEDE2220BCD326AEE3E86 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/DoceryDemo.swift"; sourceTree = "<group>"; };
 7CB9C5DBBDFFE89694C24C30 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UITests/WorkflowTests.swift"; sourceTree = "<group>"; };
+A69E4E90202B46238F2107B1 = { isa = PBXFileReference; lastKnownFileType = image.png; path = "../assets/docery-logo.png"; sourceTree = "<group>"; };
+A69E4E90202B46238F2107B2 = { isa = PBXBuildFile; fileRef = A69E4E90202B46238F2107B1; };
 CE9F44BC3D348133B4722668 = { isa = PBXFileReference; lastKnownFileType = image.pdf; path = "Fixtures/Harbor-Survey.pdf"; sourceTree = "<group>"; };
 8BCD5BC4CDFDF0918087C782 = { isa = PBXFileReference; lastKnownFileType = wrapper.application; path = "DoceryDemo.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 F219C0274590DA45E4BEF1EA = { isa = PBXFileReference; lastKnownFileType = wrapper.cfbundle; path = "WorkflowTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 FBDC4F23F93125BBEEAE800C = { isa = PBXGroup; children = (8BCD5BC4CDFDF0918087C782, F219C0274590DA45E4BEF1EA); sourceTree = "<group>"; };
-64292B1C2B2E13EAD8788FC8 = { isa = PBXGroup; children = (F27FEDE2220BCD326AEE3E86, 7CB9C5DBBDFFE89694C24C30, CE9F44BC3D348133B4722668, FBDC4F23F93125BBEEAE800C); sourceTree = "<group>"; };
+64292B1C2B2E13EAD8788FC8 = { isa = PBXGroup; children = (F27FEDE2220BCD326AEE3E86, 7CB9C5DBBDFFE89694C24C30, CE9F44BC3D348133B4722668, A69E4E90202B46238F2107B1, FBDC4F23F93125BBEEAE800C); sourceTree = "<group>"; };
 582681C2EAE02B3F3D399C0C = { isa = XCLocalSwiftPackageReference; relativePath = ".."; };
 21D8F73A0E762537873CFAC6 = { isa = XCSwiftPackageProductDependency; productName = DoceryKit; package = 582681C2EAE02B3F3D399C0C; };
 5BC0859FE7F3CA0DE57763E1 = { isa = PBXBuildFile; productRef = 21D8F73A0E762537873CFAC6; };
@@ -18,7 +20,7 @@ C2C69713D6F48545ABD7C37A = { isa = PBXBuildFile; productRef = C13CB5494F637298AB
 3551923154B7471CAC86DBBD = { isa = PBXBuildFile; fileRef = CE9F44BC3D348133B4722668; };
 BCE16DD0260827ECF338C787 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (043C4C7E36A22E252853569F); runOnlyForDeploymentPostprocessing = 0; };
 9F3002A5D69B22D357A58AA9 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (3F4390BCA3E79C96B8499675); runOnlyForDeploymentPostprocessing = 0; };
-0189424A5A60FED329FA868E = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (3551923154B7471CAC86DBBD); runOnlyForDeploymentPostprocessing = 0; };
+0189424A5A60FED329FA868E = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (3551923154B7471CAC86DBBD, A69E4E90202B46238F2107B2); runOnlyForDeploymentPostprocessing = 0; };
 7561BFB015D8F536760CB671 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (5BC0859FE7F3CA0DE57763E1, C2C69713D6F48545ABD7C37A); runOnlyForDeploymentPostprocessing = 0; };
 89E1FD6268CC0F221A2BE178 = { isa = XCBuildConfiguration; buildSettings = { SWIFT_VERSION = 6.0; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; TARGETED_DEVICE_FAMILY = "1,2"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; CLANG_ENABLE_MODULES = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; ONLY_ACTIVE_ARCH = YES; DEBUG_INFORMATION_FORMAT = dwarf; ENABLE_TESTABILITY = YES; }; name = Debug; };
 E6DE6C99132752C914FEF632 = { isa = XCBuildConfiguration; buildSettings = { SWIFT_VERSION = 6.0; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; TARGETED_DEVICE_FAMILY = "1,2"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; CLANG_ENABLE_MODULES = YES; SWIFT_OPTIMIZATION_LEVEL = "-O"; DEBUG_INFORMATION_FORMAT = dwarf; ENABLE_TESTABILITY = NO; }; name = Release; };
