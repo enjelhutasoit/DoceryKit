@@ -10,6 +10,7 @@ import UniformTypeIdentifiers
 public struct DocumentsView: View {
     private let client: DocumentClient
     private let pickerDirectory: URL?
+    private let logo: Image?
     @Environment(\.colorScheme) private var scheme
     @State private var uploads: [Upload] = []
     @State private var documents: [Document] = []
@@ -27,13 +28,21 @@ public struct DocumentsView: View {
     @State private var message: String?
 
     public init(client: DocumentClient, pickerDirectory: URL? = nil) {
-        self.client = client
-        self.pickerDirectory = pickerDirectory
+        self.init(client: client, pickerDirectory: pickerDirectory, logo: nil)
     }
 
-    private let navy = Color(red: 15/255, green: 23/255, blue: 42/255)
-    private let paper = Color(red: 248/255, green: 250/255, blue: 252/255)
-    private let teal = Color(red: 20/255, green: 184/255, blue: 166/255)
+    public init(client: DocumentClient, pickerDirectory: URL? = nil, logo: Image?) {
+        self.client = client
+        self.pickerDirectory = pickerDirectory
+        self.logo = logo
+    }
+
+    private let metallicGold = Color(red: 212/255, green: 160/255, blue: 23/255)
+    private let brightGold = Color(red: 1, green: 215/255, blue: 0)
+    private let brushedSilver = Color(white: 192/255)
+    private let chromeSilver = Color(white: 229/255)
+    private var workspaceBackground: Color { scheme == .dark ? .black : chromeSilver }
+
     private var active: [Upload] {
         uploads.filter { if case .submitted = $0.state { return false }; return true }
     }
@@ -41,47 +50,61 @@ public struct DocumentsView: View {
     public var body: some View {
         NavigationStack {
             List {
-                Section {
-                    Button {
-                        picking = true
-                    } label: {
-                        Label(staging ? "Preparing file…" : "Upload document", systemImage: "doc.badge.plus")
-                            .font(.headline).frame(maxWidth: .infinity, minHeight: 48)
-                            .foregroundStyle(navy).background(teal, in: RoundedRectangle(cornerRadius: 12))
-                    }
-                    .buttonStyle(.plain).disabled(staging)
-                    .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
-                }
                 if let message {
                     Section {
-                        Label(message, systemImage: "exclamationmark.circle")
-                        Button("Dismiss message") { self.message = nil }
+                        silverRow(Label(message, systemImage: "exclamationmark.circle"))
+                        silverRow(Button("Dismiss message") { self.message = nil })
                     }
                 }
                 if !active.isEmpty {
                     Section("Active uploads") {
-                        ForEach(active) { upload in uploadRow(upload) }
+                        ForEach(active) { upload in silverRow(uploadRow(upload)) }
                     }
                 }
                 Section("Submitted documents") {
-                    if !loaded && loading { ProgressView("Loading documents") }
+                    if !loaded && loading { silverRow(ProgressView("Loading documents")) }
                     if documents.isEmpty && loaded {
-                        ContentUnavailableView("No documents yet", systemImage: "doc.on.doc",
-                            description: Text("Choose Upload document, then submit a PDF, JPEG or PNG."))
+                        silverRow(ContentUnavailableView("No documents yet", systemImage: "doc.on.doc",
+                            description: Text("Choose Upload document, then submit a PDF, JPEG or PNG.")))
                     }
-                    ForEach(documents) { doc in documentRow(doc) }
+                    ForEach(documents) { doc in silverRow(documentRow(doc)) }
                     if let next {
-                        Button("Load more documents") { Task { await load(after: next) } }
-                            .disabled(loading)
+                        silverRow(Button("Load more documents") { Task { await load(after: next) } }
+                            .disabled(loading))
                     }
                 }
             }
-            .scrollContentBackground(.hidden).background(scheme == .dark ? navy : paper)
-            .navigationTitle("My documents")
-            .toolbar {
-                Button { Task { await load() } } label: { Label("Refresh", systemImage: "arrow.clockwise") }
-            }
+            .scrollContentBackground(.hidden)
+            .background(workspaceBackground)
             .refreshable { await load() }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                uploadButton
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                    .background(workspaceBackground)
+            }
+            .navigationTitle("Docery")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(workspaceBackground, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    HStack(spacing: 8) {
+                        (logo ?? Image(systemName: "doc.on.doc"))
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 28, height: 28)
+                            .accessibilityHidden(true)
+                        Text("Docery").font(.headline).accessibilityAddTraits(.isHeader)
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { Task { await load() } } label: {
+                        Label("Refresh", systemImage: "arrow.clockwise")
+                    }
+                    .tint(scheme == .dark ? brightGold : .black)
+                }
+            }
             .task {
                 let stream = await client.changes()
                 for await values in stream { uploads = values }
@@ -123,6 +146,29 @@ public struct DocumentsView: View {
                 }
             } message: { doc in Text("“\(doc.name)” will be removed from your documents.") }
         }
+    }
+
+    private var uploadButton: some View {
+        Button {
+            picking = true
+        } label: {
+            Label(staging ? "Preparing file…" : "Upload document", systemImage: "doc.badge.plus")
+                .font(.headline)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .padding(.vertical, 4)
+                .foregroundStyle(.black)
+                .background(metallicGold, in: RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+        .disabled(staging)
+        .opacity(staging ? 0.65 : 1)
+    }
+
+    private func silverRow<Content: View>(_ content: Content) -> some View {
+        content
+            .environment(\.colorScheme, .light)
+            .tint(.black)
+            .listRowBackground(brushedSilver)
     }
 
     private func presented(_ value: Binding<Document?>) -> Binding<Bool> {

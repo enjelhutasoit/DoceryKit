@@ -1,6 +1,7 @@
 import DoceryKit
 import DoceryUI
 import SwiftUI
+import UIKit
 
 @main
 struct DoceryDemo: App {
@@ -26,7 +27,9 @@ struct DoceryDemo: App {
     var body: some Scene {
         WindowGroup {
             switch setup {
-            case .success(let client): DocumentsView(client: client, pickerDirectory: files)
+            case .success(let client):
+                DocumentsView(client: client, pickerDirectory: files,
+                              logo: UIImage(named: "docery-logo").map { Image(uiImage: $0) })
             case .failure(let error):
                 ContentUnavailableView("Documents unavailable", systemImage: "folder.badge.questionmark",
                                        description: Text(error.localizedDescription))
