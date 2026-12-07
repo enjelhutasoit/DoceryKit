@@ -12,6 +12,7 @@ public struct DocumentsView: View {
     private let pickerDirectory: URL?
     private let logo: Image?
     @Environment(\.colorScheme) private var scheme
+    @ScaledMetric(relativeTo: .largeTitle) private var logoSize: CGFloat = 52
     @State private var uploads: [Upload] = []
     @State private var documents: [Document] = []
     @State private var next: Int?
@@ -39,7 +40,6 @@ public struct DocumentsView: View {
 
     private let metallicGold = Color(red: 212/255, green: 160/255, blue: 23/255)
     private let brightGold = Color(red: 1, green: 215/255, blue: 0)
-    private let brushedSilver = Color(white: 192/255)
     private let chromeSilver = Color(white: 229/255)
     private var workspaceBackground: Color { scheme == .dark ? .black : chromeSilver }
 
@@ -52,59 +52,68 @@ public struct DocumentsView: View {
             List {
                 if let message {
                     Section {
-                        silverRow(Label(message, systemImage: "exclamationmark.circle"))
-                        silverRow(Button("Dismiss message") { self.message = nil })
+                        Label(message, systemImage: "exclamationmark.circle")
+                            .listRowBackground(Color.clear)
+                        if loaded {
+                            Button("Dismiss message") { self.message = nil }
+                                .listRowBackground(Color.clear)
+                        } else {
+                            Button("Try again") { Task { await load() } }
+                                .disabled(loading)
+                                .listRowBackground(Color.clear)
+                        }
                     }
                 }
                 if !active.isEmpty {
                     Section("Active uploads") {
-                        ForEach(active) { upload in silverRow(uploadRow(upload)) }
+                        ForEach(active) { upload in
+                            uploadRow(upload).listRowBackground(Color.clear)
+                        }
                     }
                 }
-                Section("Submitted documents") {
-                    if !loaded && loading { silverRow(ProgressView("Loading documents")) }
-                    if documents.isEmpty && loaded {
-                        silverRow(ContentUnavailableView("No documents yet", systemImage: "doc.on.doc",
-                            description: Text("Choose Upload document, then submit a PDF, JPEG or PNG.")))
+                if !loaded && loading {
+                    ProgressView("Loading documents")
+                        .frame(maxWidth: .infinity)
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                } else if loaded && documents.isEmpty && active.isEmpty {
+                    ContentUnavailableView {
+                        Label("No documents yet", systemImage: "doc.badge.plus")
+                    } description: {
+                        Text("Tap Upload document below to add your first PDF, JPEG, or PNG.")
                     }
-                    ForEach(documents) { doc in silverRow(documentRow(doc)) }
-                    if let next {
-                        silverRow(Button("Load more documents") { Task { await load(after: next) } }
-                            .disabled(loading))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 32)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                } else if !documents.isEmpty {
+                    Section("Submitted documents") {
+                        ForEach(documents) { doc in
+                            documentRow(doc).listRowBackground(Color.clear)
+                        }
+                        if let next {
+                            Button("Load more documents") { Task { await load(after: next) } }
+                                .disabled(loading)
+                                .listRowBackground(Color.clear)
+                        }
                     }
                 }
             }
+            .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .background(workspaceBackground)
+            .tint(scheme == .dark ? brightGold : .black)
             .refreshable { await load() }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                brandHeader
+            }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 uploadButton
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
                     .background(workspaceBackground)
             }
-            .navigationTitle("Docery")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(workspaceBackground, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    HStack(spacing: 8) {
-                        (logo ?? Image(systemName: "doc.on.doc"))
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 28, height: 28)
-                            .accessibilityHidden(true)
-                        Text("Docery").font(.headline).accessibilityAddTraits(.isHeader)
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { Task { await load() } } label: {
-                        Label("Refresh", systemImage: "arrow.clockwise")
-                    }
-                    .tint(scheme == .dark ? brightGold : .black)
-                }
-            }
+            .toolbar(.hidden, for: .navigationBar)
             .task {
                 let stream = await client.changes()
                 for await values in stream { uploads = values }
@@ -164,11 +173,27 @@ public struct DocumentsView: View {
         .opacity(staging ? 0.65 : 1)
     }
 
-    private func silverRow<Content: View>(_ content: Content) -> some View {
-        content
-            .environment(\.colorScheme, .light)
-            .tint(.black)
-            .listRowBackground(brushedSilver)
+    private var brandHeader: some View {
+        HStack(spacing: 12) {
+            (logo ?? Image(systemName: "doc.on.doc"))
+                .resizable()
+                .scaledToFit()
+                .frame(width: min(logoSize, 80), height: min(logoSize, 80))
+                .accessibilityHidden(true)
+            Text("Docery")
+                .font(.largeTitle.weight(.bold))
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            Button { Task { await load() } } label: {
+                Image(systemName: "arrow.clockwise")
+                    .font(.body.weight(.semibold))
+                    .frame(minWidth: 44, minHeight: 44)
+            }
+            .accessibilityLabel("Refresh documents")
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+        .background(workspaceBackground)
     }
 
     private func presented(_ value: Binding<Document?>) -> Binding<Bool> {
