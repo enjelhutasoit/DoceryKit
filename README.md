@@ -1,4 +1,13 @@
-Submit a file, manage its upload, and reopen the stored document from **My documents**.
+<div align="center">
+
+<img src="./assets/docery-logo.png" alt="DoceryKit logo" height="130">
+
+[![CI](https://github.com/enjelhutasoit/DoceryKit/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/enjelhutasoit/DoceryKit/actions/workflows/verify.yml)
+
+Select, upload, manage, and reopen documents from your iPhone app.
+
+</div>
+
 
 [Simulator walkthrough (1.0.0 release asset)](https://github.com/enjelhutasoit/DoceryKit/releases/download/1.0.0/walkthrough.mp4) · [Verification](Evidence/README.md) · Independent iPhone sample with fictional documents.
 
